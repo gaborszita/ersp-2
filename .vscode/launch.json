@@ -1,0 +1,54 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "train_supervised_contrast (spmotif/pgib_gnn)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/train_supervised_contrast.py",
+            "args": ["--dataset", "spmotif",
+                     "--arch", "pgib_gnn",
+                     "--verbose",
+                     "--max_epoch_s", "100",
+                     "--train_encoder",
+                    "--slice_with", "pred",
+                    "--no_projection_head",
+                    "--max_epoch", "100"],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "second_pass (spmotif/pgib_gnn)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/train_supervised_contrast.py",
+            "args": ["--dataset", "spmotif",
+                     "--arch", "pgib_gnn",
+                     "--verbose",
+                     "--max_epoch_s", "100",
+                     "--train_encoder",
+                    "--slice_with", "pred",
+                    "--no_projection_head",
+                    "--pretrained_spurious_path", "${workspaceFolder}/model/spmotif/config/cp-erm-cnc-spmotif-nph-sw=pr-na=32-np=32-nn=32-nne=0-tsr=1-t=0.05-bf=32-cw=0.5-sud=0-me=10-bst=128-o=sgd-lr=0.0001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=100-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=0-cpe=100-cpb=-1.pt",
+                    "--max_epoch", "100"],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "train_supervised_contrast (spmotif/spmotif_gnn)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/train_supervised_contrast.py",
+            "args": ["--dataset", "spmotif",
+                     "--arch", "spmotif_gnn",
+                     "--verbose",
+                     "--max_epoch_s", "100",
+                     "--train_encoder",
+                    "--slice_with", "pred",
+                    "--no_projection_head",
+                    "--max_epoch", "100"],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

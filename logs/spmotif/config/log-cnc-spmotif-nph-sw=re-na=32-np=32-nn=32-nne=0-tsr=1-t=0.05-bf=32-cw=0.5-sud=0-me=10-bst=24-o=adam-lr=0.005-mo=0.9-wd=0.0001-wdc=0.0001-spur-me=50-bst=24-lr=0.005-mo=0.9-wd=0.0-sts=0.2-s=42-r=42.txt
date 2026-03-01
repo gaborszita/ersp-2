@@ -1,0 +1,196 @@
+Arch: pgib_gin
+Bs trn: 24
+Bs val: 24
+Hidden dim: 256
+Dataset: spmotif
+Resample class: 
+Slice with: rep
+Rep cluster method: gmm
+Num anchor: 32
+Num positive: 32
+Num negative: 32
+Num negative easy: 0
+Weight anc by loss: False
+Weight pos by loss: False
+Weight neg by loss: False
+Anc loss temp: 0.5
+Pos loss temp: 0.5
+Neg loss temp: 0.5
+Data wide pos: False
+Target sample ratio: 1
+Balance targets: False
+Additional negatives: False
+Hard negative factor: 0
+Full contrastive: False
+Train encoder: True
+No projection head: True
+Projection dim: 128
+Batch factor: 32
+Temperature: 0.05
+Single pos: False
+Supervised linear scale up: False
+Supervised update delay: 0
+Contrastive weight: 0.5
+Classifier update interval: 8
+Optim: adam
+Max epoch: 10
+Lr: 0.005
+Momentum: 0.9
+Weight decay: 0.0001
+Weight decay c: 0.0001
+Stopping window: 30
+Load encoder: 
+Freeze encoder: False
+Finetune epochs: 0
+Clip grad norm: False
+Lr scheduler classifier: 
+Lr scheduler: 
+Grad clip grad norm: False
+Erm: False
+Erm only: True
+Pretrained spurious path: 
+Max epoch s: 50
+Bs trn s: 24
+Lr s: 0.005
+Momentum s: 0.9
+Weight decay s: 0.0
+Slice temp: 10
+Log loss interval: 10
+Checkpoint interval: 50
+Grad checkpoint interval: 50
+Log visual interval: 100
+Log grad visual interval: 50
+Verbose: False
+Seed: 42
+Replicate: 42
+No cuda: False
+Resume: False
+New slice: False
+Num workers: 0
+Evaluate: False
+Data cmap: hsv
+Test cmap: 
+P correlation: 0.9
+P corr by class: None
+Train classes: ['cycle', 'house', 'crane']
+Train class ratios: None
+Test shift: random
+Flipped: False
+Supervised contrast: True
+Prioritize spurious pos: False
+Contrastive type: cnc
+Compute auroc: False
+Model type: pgib_gin_cnc
+Criterion: cross_entropy
+Pretrained: False
+Max grad norm: 1.0
+Adam epsilon: 1e-08
+Warmup steps: 0
+Max grad norm s: 1.0
+Adam epsilon s: 1e-08
+Warmup steps s: 0
+Grad max grad norm: 1.0
+Grad adam epsilon: 1e-08
+Grad warmup steps: 0
+Device: cpu
+Img file type: .png
+Display image: False
+Image path: ./images/spmotif/config/contrastive_umaps
+Log interval: 1
+Log path: ./logs/spmotif/config
+Results path: ./results/spmotif/config
+Model path: ./model/spmotif/config
+Loss factor: 1
+Supersample labels: False
+Subsample labels: False
+Weigh slice samples by loss: True
+Val split: 0.1
+Spurious train split: 0.2
+Subsample groups: False
+Train method: sc
+Max robust acc: -1
+Max robust epoch: -1
+Max robust group acc: (None, None)
+Root dir: /Users/gabi/Documents/correct-n-contrast/PGIB/datasets/SPMotif/raw
+Target name: motif
+Confounder names: ['base_graph']
+Image mean: 0
+Image std: 1
+Augment data: False
+Task: spmotif
+Num classes: 3
+Experiment configs: config
+Experiment name: cnc-spmotif-nph-sw=re-na=32-np=32-nn=32-nne=0-tsr=1-t=0.05-bf=32-cw=0.5-sud=0-me=10-bst=24-o=adam-lr=0.005-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=50-bst=24-lr=0.005-mo=0.9-wd=0.0-sts=0.2-s=42-r=42
+Mi resampled: None
+
+Train dataset:
+    (0, 0) : n = 100
+    (1, 0) : n = 100
+    (2, 0) : n = 100
+Val dataset:
+    (0, 0) : n = 100
+    (1, 0) : n = 100
+    (2, 0) : n = 100
+Test dataset:
+    (0, 0) : n = 100
+    (1, 0) : n = 100
+    (2, 0) : n = 100
+-------------------------
+> Training spurious model
+-------------------------
+Target values in spurious training data: (array([0, 1, 2]), array([100,  98,  99]))
+len(resampled_set.targets) 3
+len(resampled_set.targets) 297
+Using MPS device
+Epoch:   1 | Train Loss: 0.069 | Train Acc: 27.946 | Val Loss: 0.402 | Val Acc: 33.333
+Epoch:   2 | Train Loss: 0.050 | Train Acc: 34.007 | Val Loss: 0.351 | Val Acc: 33.333
+Epoch:   3 | Train Loss: 0.049 | Train Acc: 32.997 | Val Loss: 0.383 | Val Acc: 33.333
+Epoch:   4 | Train Loss: 0.048 | Train Acc: 38.721 | Val Loss: 0.346 | Val Acc: 33.333
+Epoch:   5 | Train Loss: 0.047 | Train Acc: 40.404 | Val Loss: 0.333 | Val Acc: 33.333
+Epoch:   6 | Train Loss: 0.048 | Train Acc: 41.751 | Val Loss: 0.264 | Val Acc: 33.333
+Epoch:   7 | Train Loss: 0.047 | Train Acc: 40.741 | Val Loss: 0.320 | Val Acc: 66.667
+Epoch:   8 | Train Loss: 0.047 | Train Acc: 42.424 | Val Loss: 0.357 | Val Acc: 33.333
+Epoch:   9 | Train Loss: 0.047 | Train Acc: 42.761 | Val Loss: 0.276 | Val Acc: 33.333
+Epoch:  10 | Train Loss: 0.046 | Train Acc: 42.424 | Val Loss: 0.353 | Val Acc: 0.000
+Epoch:  11 | Train Loss: 0.046 | Train Acc: 45.118 | Val Loss: 0.331 | Val Acc: 33.333
+Epoch:  12 | Train Loss: 0.046 | Train Acc: 44.108 | Val Loss: 0.306 | Val Acc: 66.667
+Epoch:  13 | Train Loss: 0.046 | Train Acc: 44.108 | Val Loss: 0.304 | Val Acc: 33.333
+Epoch:  14 | Train Loss: 0.046 | Train Acc: 43.771 | Val Loss: 0.325 | Val Acc: 0.000
+Epoch:  15 | Train Loss: 0.045 | Train Acc: 45.791 | Val Loss: 0.304 | Val Acc: 66.667
+Epoch:  16 | Train Loss: 0.045 | Train Acc: 46.801 | Val Loss: 0.289 | Val Acc: 66.667
+Epoch:  17 | Train Loss: 0.045 | Train Acc: 45.455 | Val Loss: 0.351 | Val Acc: 33.333
+Epoch:  18 | Train Loss: 0.044 | Train Acc: 47.475 | Val Loss: 0.272 | Val Acc: 33.333
+Epoch:  19 | Train Loss: 0.046 | Train Acc: 44.108 | Val Loss: 0.438 | Val Acc: 0.000
+Epoch:  20 | Train Loss: 0.045 | Train Acc: 46.801 | Val Loss: 0.328 | Val Acc: 33.333
+Epoch:  21 | Train Loss: 0.045 | Train Acc: 48.485 | Val Loss: 0.284 | Val Acc: 33.333
+Epoch:  22 | Train Loss: 0.045 | Train Acc: 45.455 | Val Loss: 0.363 | Val Acc: 33.333
+Epoch:  23 | Train Loss: 0.046 | Train Acc: 47.138 | Val Loss: 0.347 | Val Acc: 33.333
+Epoch:  24 | Train Loss: 0.045 | Train Acc: 46.801 | Val Loss: 0.299 | Val Acc: 33.333
+Epoch:  25 | Train Loss: 0.045 | Train Acc: 52.862 | Val Loss: 0.245 | Val Acc: 66.667
+Epoch:  26 | Train Loss: 0.044 | Train Acc: 48.485 | Val Loss: 0.261 | Val Acc: 66.667
+Epoch:  27 | Train Loss: 0.043 | Train Acc: 49.832 | Val Loss: 0.271 | Val Acc: 66.667
+Epoch:  28 | Train Loss: 0.045 | Train Acc: 48.148 | Val Loss: 0.263 | Val Acc: 66.667
+Epoch:  29 | Train Loss: 0.044 | Train Acc: 48.822 | Val Loss: 0.239 | Val Acc: 66.667
+Epoch:  30 | Train Loss: 0.044 | Train Acc: 49.832 | Val Loss: 0.258 | Val Acc: 66.667
+Epoch:  31 | Train Loss: 0.043 | Train Acc: 53.199 | Val Loss: 0.229 | Val Acc: 66.667
+Epoch:  32 | Train Loss: 0.044 | Train Acc: 50.842 | Val Loss: 0.211 | Val Acc: 100.000
+Epoch:  33 | Train Loss: 0.044 | Train Acc: 51.852 | Val Loss: 0.236 | Val Acc: 66.667
+Epoch:  34 | Train Loss: 0.044 | Train Acc: 50.505 | Val Loss: 0.360 | Val Acc: 66.667
+Epoch:  35 | Train Loss: 0.043 | Train Acc: 53.872 | Val Loss: 0.205 | Val Acc: 66.667
+Epoch:  36 | Train Loss: 0.043 | Train Acc: 56.229 | Val Loss: 0.143 | Val Acc: 66.667
+Epoch:  37 | Train Loss: 0.044 | Train Acc: 50.168 | Val Loss: 0.290 | Val Acc: 66.667
+Epoch:  38 | Train Loss: 0.044 | Train Acc: 49.832 | Val Loss: 0.286 | Val Acc: 33.333
+Epoch:  39 | Train Loss: 0.042 | Train Acc: 54.209 | Val Loss: 0.189 | Val Acc: 100.000
+Epoch:  40 | Train Loss: 0.043 | Train Acc: 56.902 | Val Loss: 0.366 | Val Acc: 0.000
+Epoch:  41 | Train Loss: 0.042 | Train Acc: 53.535 | Val Loss: 0.172 | Val Acc: 66.667
+Epoch:  42 | Train Loss: 0.044 | Train Acc: 52.189 | Val Loss: 0.218 | Val Acc: 66.667
+Epoch:  43 | Train Loss: 0.044 | Train Acc: 48.822 | Val Loss: 0.225 | Val Acc: 66.667
+Epoch:  44 | Train Loss: 0.040 | Train Acc: 56.229 | Val Loss: 0.203 | Val Acc: 100.000
+Epoch:  45 | Train Loss: 0.043 | Train Acc: 52.862 | Val Loss: 0.131 | Val Acc: 100.000
+Epoch:  46 | Train Loss: 0.041 | Train Acc: 56.229 | Val Loss: 0.273 | Val Acc: 33.333
+Epoch:  47 | Train Loss: 0.042 | Train Acc: 56.902 | Val Loss: 0.196 | Val Acc: 66.667
+Epoch:  48 | Train Loss: 0.040 | Train Acc: 58.249 | Val Loss: 0.213 | Val Acc: 66.667
+Epoch:  49 | Train Loss: 0.041 | Train Acc: 58.249 | Val Loss: 0.170 | Val Acc: 100.000
+Epoch:  50 | Train Loss: 0.038 | Train Acc: 59.596 | Val Loss: 0.243 | Val Acc: 66.667
+Pretrained model loaded from 
+ERM-only mode: exiting after ERM training.

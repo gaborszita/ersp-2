@@ -1,0 +1,191 @@
+Arch: pgib
+Bs trn: 128
+Bs val: 128
+Hidden dim: 256
+Dataset: spmotif
+Resample class: 
+Slice with: rep
+Rep cluster method: gmm
+Num anchor: 32
+Num positive: 32
+Num negative: 32
+Num negative easy: 0
+Weight anc by loss: False
+Weight pos by loss: False
+Weight neg by loss: False
+Anc loss temp: 0.5
+Pos loss temp: 0.5
+Neg loss temp: 0.5
+Data wide pos: False
+Target sample ratio: 1
+Balance targets: False
+Additional negatives: False
+Hard negative factor: 0
+Full contrastive: False
+Train encoder: True
+No projection head: False
+Projection dim: 128
+Batch factor: 32
+Temperature: 0.05
+Single pos: False
+Supervised linear scale up: False
+Supervised update delay: 0
+Contrastive weight: 0.5
+Classifier update interval: 8
+Optim: sgd
+Max epoch: 10
+Lr: 0.0001
+Momentum: 0.9
+Weight decay: 0.0001
+Weight decay c: 0.0001
+Stopping window: 30
+Load encoder: 
+Freeze encoder: False
+Finetune epochs: 0
+Clip grad norm: False
+Lr scheduler classifier: 
+Lr scheduler: 
+Grad clip grad norm: False
+Erm: False
+Erm only: False
+Pretrained spurious path: 
+Max epoch s: 1
+Bs trn s: 32
+Lr s: 0.001
+Momentum s: 0.9
+Weight decay s: 0.0005
+Slice temp: 10
+Log loss interval: 10
+Checkpoint interval: 50
+Grad checkpoint interval: 50
+Log visual interval: 100
+Log grad visual interval: 50
+Verbose: True
+Seed: 42
+Replicate: 0
+No cuda: False
+Resume: False
+New slice: False
+Num workers: 2
+Evaluate: False
+Data cmap: hsv
+Test cmap: 
+P correlation: 0.9
+P corr by class: None
+Train classes: [0, 1, 2]
+Train class ratios: None
+Test shift: random
+Flipped: False
+Supervised contrast: True
+Prioritize spurious pos: False
+Contrastive type: cnc
+Compute auroc: False
+Model type: pgib_cnc
+Criterion: cross_entropy
+Pretrained: False
+Max grad norm: 1.0
+Adam epsilon: 1e-08
+Warmup steps: 0
+Max grad norm s: 1.0
+Adam epsilon s: 1e-08
+Warmup steps s: 0
+Grad max grad norm: 1.0
+Grad adam epsilon: 1e-08
+Grad warmup steps: 0
+Device: mps
+Img file type: .png
+Display image: False
+Image path: ./images/spmotif/config/contrastive_umaps
+Log interval: 1
+Log path: ./logs/spmotif/config
+Results path: ./results/spmotif/config
+Model path: ./model/spmotif/config
+Loss factor: 1
+Supersample labels: False
+Subsample labels: False
+Weigh slice samples by loss: True
+Val split: 0.1
+Spurious train split: 0.2
+Subsample groups: False
+Train method: sc
+Max robust acc: -1
+Max robust epoch: -1
+Max robust group acc: (None, None)
+Task: spmotif
+Num classes: 3
+Experiment configs: config
+Experiment name: cnc-spmotif-sw=re-na=32-np=32-nn=32-nne=0-tsr=1-t=0.05-bf=32-cw=0.5-sud=0-me=10-bst=128-o=sgd-lr=0.0001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=1-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=0
+Mi resampled: None
+
+Train dataset:
+    (0, 0) : n = 1510
+    (0, 1) : n = 1745
+    (0, 2) : n = 1745
+    (1, 0) : n = 1662
+    (1, 1) : n = 1505
+    (1, 2) : n = 1833
+    (2, 0) : n = 1738
+    (2, 1) : n = 1798
+    (2, 2) : n = 1464
+Val dataset:
+    (0, 0) : n = 1676
+    (0, 1) : n = 1692
+    (0, 2) : n = 1632
+    (1, 0) : n = 1702
+    (1, 1) : n = 1608
+    (1, 2) : n = 1690
+    (2, 0) : n = 1628
+    (2, 1) : n = 1714
+    (2, 2) : n = 1658
+Test dataset:
+    (0, 0) : n = 1655
+    (0, 1) : n = 1720
+    (0, 2) : n = 1625
+    (1, 0) : n = 1650
+    (1, 1) : n = 1660
+    (1, 2) : n = 1690
+    (2, 0) : n = 1626
+    (2, 1) : n = 1650
+    (2, 2) : n = 1724
+-------------------------
+> Training spurious model
+-------------------------
+Target values in spurious training data: (array([0, 1, 2]), array([4956, 4941, 4953]))
+len(resampled_set.targets) 150
+len(resampled_set.targets) 14850
+Number of examples in train_set_new: 150
+Number of examples in train_set_spurious: 14850
+Epoch:   1 | Train Loss: 0.009 | Train Acc: 33.199 | Val Loss: 0.014 | Val Acc: 36.667
+Training:
+Accuracies by groups:
+0, 0  acc:    88 /  1492 =   5.898
+0, 1  acc:   122 /  1736 =   7.028
+0, 2  acc:    99 /  1728 =   5.729
+1, 0  acc:   948 /  1645 =  57.629
+1, 1  acc:   838 /  1482 =  56.545
+1, 2  acc:   997 /  1814 =  54.961
+2, 0  acc:   634 /  1720 =  36.860
+2, 1  acc:   677 /  1783 =  37.970
+2, 2  acc:   527 /  1450 =  36.345
+------------------------------------
+Average acc:  4930 / 14850 =  33.199
+Robust  acc:    99 /  1728 =   5.729
+------------------------------------
+Validating:
+Accuracies by groups:
+0, 0  acc:     0 /    18 =   0.000
+0, 1  acc:     0 /     9 =   0.000
+0, 2  acc:     0 /    17 =   0.000
+1, 0  acc:    14 /    17 =  82.353
+1, 1  acc:    21 /    23 =  91.304
+1, 2  acc:    18 /    19 =  94.737
+2, 0  acc:     1 /    18 =   5.556
+2, 1  acc:     0 /    15 =   0.000
+2, 2  acc:     1 /    14 =   7.143
+------------------------------------
+Average acc:    55 /   150 =  36.667
+Robust  acc:     0 /    18 =   0.000
+------------------------------------
+Backend macosx is interactive backend. Turning interactive mode on.
+Pretrained model loaded from 
+> Saving activations

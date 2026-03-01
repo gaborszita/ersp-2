@@ -1,0 +1,599 @@
+Arch: cnn
+Bs trn: 32
+Bs val: 32
+Hidden dim: 256
+Dataset: colored_mnist
+Resample class: 
+Slice with: rep
+Rep cluster method: gmm
+Num anchor: 32
+Num positive: 32
+Num negative: 32
+Num negative easy: 32
+Weight anc by loss: False
+Weight pos by loss: False
+Weight neg by loss: False
+Anc loss temp: 0.5
+Pos loss temp: 0.5
+Neg loss temp: 0.5
+Data wide pos: False
+Target sample ratio: 1.0
+Balance targets: False
+Additional negatives: False
+Hard negative factor: 0
+Full contrastive: False
+Train encoder: True
+No projection head: True
+Projection dim: 128
+Batch factor: 32
+Temperature: 0.05
+Single pos: False
+Supervised linear scale up: False
+Supervised update delay: 0
+Contrastive weight: 0.75
+Classifier update interval: 8
+Optim: sgd
+Max epoch: 3
+Lr: 0.001
+Momentum: 0.9
+Weight decay: 0.0001
+Weight decay c: 0.0001
+Stopping window: 30
+Load encoder: 
+Freeze encoder: False
+Finetune epochs: 0
+Clip grad norm: False
+Lr scheduler classifier: 
+Lr scheduler: 
+Grad clip grad norm: False
+Erm: False
+Erm only: False
+Pretrained spurious path: 
+Max epoch s: 5
+Bs trn s: 32
+Lr s: 0.001
+Momentum s: 0.9
+Weight decay s: 0.0005
+Slice temp: 10
+Log loss interval: 10
+Checkpoint interval: 10000
+Grad checkpoint interval: 50
+Log visual interval: 40000
+Log grad visual interval: 50
+Verbose: True
+Seed: 42
+Replicate: 42
+No cuda: False
+Resume: False
+New slice: False
+Num workers: 0
+Evaluate: False
+Data cmap: hsv
+Test cmap: 
+P correlation: 0.995
+P corr by class: None
+Train classes: [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]
+Train class ratios: [[1.0], [1.0], [1.0], [1.0], [1.0]]
+Test shift: random
+Flipped: False
+Supervised contrast: True
+Prioritize spurious pos: False
+Contrastive type: cnc
+Compute auroc: False
+Model type: cnn_cnc
+Criterion: cross_entropy
+Pretrained: False
+Max grad norm: 1.0
+Adam epsilon: 1e-08
+Warmup steps: 0
+Max grad norm s: 1.0
+Adam epsilon s: 1e-08
+Warmup steps s: 0
+Grad max grad norm: 1.0
+Grad adam epsilon: 1e-08
+Grad warmup steps: 0
+Device: mps
+Img file type: .png
+Display image: False
+Image path: ./images/colored_mnist/config-p=0.995-cmap=hsv-test=random-tr_c=[0, 1]_[2, 3]_[4, 5]_[6, 7]_[8, 9]-tr_cr=1.0_1.0_1.0_1.0_1.0/contrastive_umaps
+Log interval: 1
+Log path: ./logs/colored_mnist/config-p=0.995-cmap=hsv-test=random-tr_c=[0, 1]_[2, 3]_[4, 5]_[6, 7]_[8, 9]-tr_cr=1.0_1.0_1.0_1.0_1.0
+Results path: ./results/colored_mnist/config-p=0.995-cmap=hsv-test=random-tr_c=[0, 1]_[2, 3]_[4, 5]_[6, 7]_[8, 9]-tr_cr=1.0_1.0_1.0_1.0_1.0
+Model path: ./model/colored_mnist/config-p=0.995-cmap=hsv-test=random-tr_c=[0, 1]_[2, 3]_[4, 5]_[6, 7]_[8, 9]-tr_cr=1.0_1.0_1.0_1.0_1.0
+Loss factor: 1
+Supersample labels: False
+Subsample labels: False
+Weigh slice samples by loss: True
+Val split: 0.1
+Spurious train split: 0.2
+Subsample groups: False
+Train method: sc
+Max robust acc: -1
+Max robust epoch: -1
+Max robust group acc: (None, None)
+Root dir: ./datasets/data/
+Data path: ./datasets/data/
+Target name: digit
+Confounder names: ['color']
+Image mean: 0.5
+Image std: 0.5
+Augment data: False
+Task: colored_mnist
+Num classes: 5
+Experiment configs: config-p=0.995-cmap=hsv-test=random-tr_c=[0, 1]_[2, 3]_[4, 5]_[6, 7]_[8, 9]-tr_cr=1.0_1.0_1.0_1.0_1.0
+Experiment name: cnc-cmnist_p0.995-bs_trn_s=32-nph-sw=re-na=32-np=32-nn=32-nne=32-tsr=1.0-t=0.05-bf=32-cw=0.75-sud=0-me=3-bst=32-o=sgd-lr=0.001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=5-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=42
+Mi resampled: None
+
+Train dataset:
+    (0, 0) : n = 11336
+    (0, 1) : n = 11
+    (0, 2) : n = 12
+    (0, 3) : n = 17
+    (0, 4) : n = 11
+    (1, 0) : n = 18
+    (1, 1) : n = 10863
+    (1, 2) : n = 15
+    (1, 3) : n = 14
+    (1, 4) : n = 18
+    (2, 0) : n = 8
+    (2, 1) : n = 11
+    (2, 2) : n = 10093
+    (2, 3) : n = 11
+    (2, 4) : n = 9
+    (3, 0) : n = 15
+    (3, 1) : n = 11
+    (3, 2) : n = 14
+    (3, 3) : n = 10917
+    (3, 4) : n = 13
+    (4, 0) : n = 9
+    (4, 1) : n = 12
+    (4, 2) : n = 15
+    (4, 3) : n = 10
+    (4, 4) : n = 10537
+Val dataset:
+    (0, 0) : n = 251
+    (0, 1) : n = 254
+    (0, 2) : n = 227
+    (0, 3) : n = 290
+    (0, 4) : n = 256
+    (1, 0) : n = 216
+    (1, 1) : n = 227
+    (1, 2) : n = 233
+    (1, 3) : n = 254
+    (1, 4) : n = 231
+    (2, 0) : n = 218
+    (2, 1) : n = 259
+    (2, 2) : n = 224
+    (2, 3) : n = 209
+    (2, 4) : n = 221
+    (3, 0) : n = 228
+    (3, 1) : n = 230
+    (3, 2) : n = 248
+    (3, 3) : n = 236
+    (3, 4) : n = 271
+    (4, 0) : n = 255
+    (4, 1) : n = 249
+    (4, 2) : n = 222
+    (4, 3) : n = 255
+    (4, 4) : n = 236
+Test dataset:
+    (0, 0) : n = 436
+    (0, 1) : n = 380
+    (0, 2) : n = 445
+    (0, 3) : n = 422
+    (0, 4) : n = 432
+    (1, 0) : n = 444
+    (1, 1) : n = 425
+    (1, 2) : n = 403
+    (1, 3) : n = 385
+    (1, 4) : n = 385
+    (2, 0) : n = 380
+    (2, 1) : n = 391
+    (2, 2) : n = 343
+    (2, 3) : n = 387
+    (2, 4) : n = 373
+    (3, 0) : n = 401
+    (3, 1) : n = 436
+    (3, 2) : n = 404
+    (3, 3) : n = 373
+    (3, 4) : n = 372
+    (4, 0) : n = 393
+    (4, 1) : n = 420
+    (4, 2) : n = 394
+    (4, 3) : n = 415
+    (4, 4) : n = 361
+-------------------------
+> Training spurious model
+-------------------------
+Target values in spurious training data: (array([0, 1, 2, 3, 4]), array([11255, 10828, 10037, 10877, 10463]))
+len(resampled_set.targets) 540
+len(resampled_set.targets) 53460
+Number of examples in train_set_new: 540
+Number of examples in train_set_spurious: 53460
+Epoch:   1 | Train Loss: 0.010 | Train Acc: 87.637 | Val Loss: 0.001 | Val Acc: 99.444
+Training:
+Accuracies by groups:
+0, 0  acc: 11160 / 11206 =  99.590
+0, 1  acc:     0 /    10 =   0.000
+0, 2  acc:     3 /    12 =  25.000
+0, 3  acc:     2 /    17 =  11.765
+0, 4  acc:     1 /    10 =  10.000
+1, 0  acc:     0 /    18 =   0.000
+1, 1  acc:  9502 / 10763 =  88.284
+1, 2  acc:     2 /    15 =  13.333
+1, 3  acc:     0 /    14 =   0.000
+1, 4  acc:     0 /    18 =   0.000
+2, 0  acc:     0 /     8 =   0.000
+2, 1  acc:     0 /    11 =   0.000
+2, 2  acc:  7943 /  9998 =  79.446
+2, 3  acc:     0 /    11 =   0.000
+2, 4  acc:     0 /     9 =   0.000
+3, 0  acc:     0 /    15 =   0.000
+3, 1  acc:     0 /    11 =   0.000
+3, 2  acc:     0 /    13 =   0.000
+3, 3  acc:  8762 / 10825 =  80.942
+3, 4  acc:     0 /    13 =   0.000
+4, 0  acc:     0 /     9 =   0.000
+4, 1  acc:     0 /    12 =   0.000
+4, 2  acc:     0 /    15 =   0.000
+4, 3  acc:     0 /    10 =   0.000
+4, 4  acc:  9476 / 10417 =  90.967
+------------------------------------
+Average acc: 46851 / 53460 =  87.637
+Robust  acc:     0 /    10 =   0.000
+------------------------------------
+Validating:
+Accuracies by groups:
+0, 0  acc:   130 /   130 = 100.000
+0, 1  acc:     0 /     1 =   0.000
+0, 2  acc:     0 /     0 =     nan
+0, 3  acc:     0 /     0 =     nan
+0, 4  acc:     0 /     1 =   0.000
+1, 0  acc:     0 /     0 =     nan
+1, 1  acc:   100 /   100 = 100.000
+1, 2  acc:     0 /     0 =     nan
+1, 3  acc:     0 /     0 =     nan
+1, 4  acc:     0 /     0 =     nan
+2, 0  acc:     0 /     0 =     nan
+2, 1  acc:     0 /     0 =     nan
+2, 2  acc:    95 /    95 = 100.000
+2, 3  acc:     0 /     0 =     nan
+2, 4  acc:     0 /     0 =     nan
+3, 0  acc:     0 /     0 =     nan
+3, 1  acc:     0 /     0 =     nan
+3, 2  acc:     0 /     1 =   0.000
+3, 3  acc:    92 /    92 = 100.000
+3, 4  acc:     0 /     0 =     nan
+4, 0  acc:     0 /     0 =     nan
+4, 1  acc:     0 /     0 =     nan
+4, 2  acc:     0 /     0 =     nan
+4, 3  acc:     0 /     0 =     nan
+4, 4  acc:   120 /   120 = 100.000
+------------------------------------
+Average acc:   537 /   540 =  99.444
+Robust  acc:     0 /     1 =   0.000
+------------------------------------
+Epoch:   2 | Train Loss: 0.001 | Train Acc: 99.519 | Val Loss: 0.001 | Val Acc: 99.444
+Training:
+Accuracies by groups:
+0, 0  acc: 11206 / 11206 = 100.000
+0, 1  acc:     0 /    10 =   0.000
+0, 2  acc:     0 /    12 =   0.000
+0, 3  acc:     0 /    17 =   0.000
+0, 4  acc:     0 /    10 =   0.000
+1, 0  acc:     0 /    18 =   0.000
+1, 1  acc: 10760 / 10763 =  99.972
+1, 2  acc:     0 /    15 =   0.000
+1, 3  acc:     0 /    14 =   0.000
+1, 4  acc:     0 /    18 =   0.000
+2, 0  acc:     0 /     8 =   0.000
+2, 1  acc:     0 /    11 =   0.000
+2, 2  acc:  9998 /  9998 = 100.000
+2, 3  acc:     0 /    11 =   0.000
+2, 4  acc:     0 /     9 =   0.000
+3, 0  acc:     0 /    15 =   0.000
+3, 1  acc:     0 /    11 =   0.000
+3, 2  acc:     0 /    13 =   0.000
+3, 3  acc: 10825 / 10825 = 100.000
+3, 4  acc:     0 /    13 =   0.000
+4, 0  acc:     0 /     9 =   0.000
+4, 1  acc:     0 /    12 =   0.000
+4, 2  acc:     0 /    15 =   0.000
+4, 3  acc:     0 /    10 =   0.000
+4, 4  acc: 10414 / 10417 =  99.971
+------------------------------------
+Average acc: 53203 / 53460 =  99.519
+Robust  acc:     0 /    10 =   0.000
+------------------------------------
+Validating:
+Accuracies by groups:
+0, 0  acc:   130 /   130 = 100.000
+0, 1  acc:     0 /     1 =   0.000
+0, 2  acc:     0 /     0 =     nan
+0, 3  acc:     0 /     0 =     nan
+0, 4  acc:     0 /     1 =   0.000
+1, 0  acc:     0 /     0 =     nan
+1, 1  acc:   100 /   100 = 100.000
+1, 2  acc:     0 /     0 =     nan
+1, 3  acc:     0 /     0 =     nan
+1, 4  acc:     0 /     0 =     nan
+2, 0  acc:     0 /     0 =     nan
+2, 1  acc:     0 /     0 =     nan
+2, 2  acc:    95 /    95 = 100.000
+2, 3  acc:     0 /     0 =     nan
+2, 4  acc:     0 /     0 =     nan
+3, 0  acc:     0 /     0 =     nan
+3, 1  acc:     0 /     0 =     nan
+3, 2  acc:     0 /     1 =   0.000
+3, 3  acc:    92 /    92 = 100.000
+3, 4  acc:     0 /     0 =     nan
+4, 0  acc:     0 /     0 =     nan
+4, 1  acc:     0 /     0 =     nan
+4, 2  acc:     0 /     0 =     nan
+4, 3  acc:     0 /     0 =     nan
+4, 4  acc:   120 /   120 = 100.000
+------------------------------------
+Average acc:   537 /   540 =  99.444
+Robust  acc:     0 /     1 =   0.000
+------------------------------------
+Epoch:   3 | Train Loss: 0.001 | Train Acc: 99.529 | Val Loss: 0.001 | Val Acc: 99.444
+Training:
+Accuracies by groups:
+0, 0  acc: 11206 / 11206 = 100.000
+0, 1  acc:     0 /    10 =   0.000
+0, 2  acc:     0 /    12 =   0.000
+0, 3  acc:     0 /    17 =   0.000
+0, 4  acc:     0 /    10 =   0.000
+1, 0  acc:     0 /    18 =   0.000
+1, 1  acc: 10763 / 10763 = 100.000
+1, 2  acc:     0 /    15 =   0.000
+1, 3  acc:     0 /    14 =   0.000
+1, 4  acc:     0 /    18 =   0.000
+2, 0  acc:     0 /     8 =   0.000
+2, 1  acc:     0 /    11 =   0.000
+2, 2  acc:  9998 /  9998 = 100.000
+2, 3  acc:     0 /    11 =   0.000
+2, 4  acc:     0 /     9 =   0.000
+3, 0  acc:     0 /    15 =   0.000
+3, 1  acc:     0 /    11 =   0.000
+3, 2  acc:     0 /    13 =   0.000
+3, 3  acc: 10825 / 10825 = 100.000
+3, 4  acc:     0 /    13 =   0.000
+4, 0  acc:     0 /     9 =   0.000
+4, 1  acc:     0 /    12 =   0.000
+4, 2  acc:     0 /    15 =   0.000
+4, 3  acc:     0 /    10 =   0.000
+4, 4  acc: 10416 / 10417 =  99.990
+------------------------------------
+Average acc: 53208 / 53460 =  99.529
+Robust  acc:     0 /    10 =   0.000
+------------------------------------
+Validating:
+Accuracies by groups:
+0, 0  acc:   130 /   130 = 100.000
+0, 1  acc:     0 /     1 =   0.000
+0, 2  acc:     0 /     0 =     nan
+0, 3  acc:     0 /     0 =     nan
+0, 4  acc:     0 /     1 =   0.000
+1, 0  acc:     0 /     0 =     nan
+1, 1  acc:   100 /   100 = 100.000
+1, 2  acc:     0 /     0 =     nan
+1, 3  acc:     0 /     0 =     nan
+1, 4  acc:     0 /     0 =     nan
+2, 0  acc:     0 /     0 =     nan
+2, 1  acc:     0 /     0 =     nan
+2, 2  acc:    95 /    95 = 100.000
+2, 3  acc:     0 /     0 =     nan
+2, 4  acc:     0 /     0 =     nan
+3, 0  acc:     0 /     0 =     nan
+3, 1  acc:     0 /     0 =     nan
+3, 2  acc:     0 /     1 =   0.000
+3, 3  acc:    92 /    92 = 100.000
+3, 4  acc:     0 /     0 =     nan
+4, 0  acc:     0 /     0 =     nan
+4, 1  acc:     0 /     0 =     nan
+4, 2  acc:     0 /     0 =     nan
+4, 3  acc:     0 /     0 =     nan
+4, 4  acc:   120 /   120 = 100.000
+------------------------------------
+Average acc:   537 /   540 =  99.444
+Robust  acc:     0 /     1 =   0.000
+------------------------------------
+Epoch:   4 | Train Loss: 0.001 | Train Acc: 99.529 | Val Loss: 0.001 | Val Acc: 99.444
+Training:
+Accuracies by groups:
+0, 0  acc: 11206 / 11206 = 100.000
+0, 1  acc:     0 /    10 =   0.000
+0, 2  acc:     0 /    12 =   0.000
+0, 3  acc:     0 /    17 =   0.000
+0, 4  acc:     0 /    10 =   0.000
+1, 0  acc:     0 /    18 =   0.000
+1, 1  acc: 10762 / 10763 =  99.991
+1, 2  acc:     0 /    15 =   0.000
+1, 3  acc:     0 /    14 =   0.000
+1, 4  acc:     0 /    18 =   0.000
+2, 0  acc:     0 /     8 =   0.000
+2, 1  acc:     0 /    11 =   0.000
+2, 2  acc:  9998 /  9998 = 100.000
+2, 3  acc:     0 /    11 =   0.000
+2, 4  acc:     0 /     9 =   0.000
+3, 0  acc:     0 /    15 =   0.000
+3, 1  acc:     0 /    11 =   0.000
+3, 2  acc:     0 /    13 =   0.000
+3, 3  acc: 10825 / 10825 = 100.000
+3, 4  acc:     0 /    13 =   0.000
+4, 0  acc:     0 /     9 =   0.000
+4, 1  acc:     0 /    12 =   0.000
+4, 2  acc:     0 /    15 =   0.000
+4, 3  acc:     0 /    10 =   0.000
+4, 4  acc: 10417 / 10417 = 100.000
+------------------------------------
+Average acc: 53208 / 53460 =  99.529
+Robust  acc:     0 /    10 =   0.000
+------------------------------------
+Validating:
+Accuracies by groups:
+0, 0  acc:   130 /   130 = 100.000
+0, 1  acc:     0 /     1 =   0.000
+0, 2  acc:     0 /     0 =     nan
+0, 3  acc:     0 /     0 =     nan
+0, 4  acc:     0 /     1 =   0.000
+1, 0  acc:     0 /     0 =     nan
+1, 1  acc:   100 /   100 = 100.000
+1, 2  acc:     0 /     0 =     nan
+1, 3  acc:     0 /     0 =     nan
+1, 4  acc:     0 /     0 =     nan
+2, 0  acc:     0 /     0 =     nan
+2, 1  acc:     0 /     0 =     nan
+2, 2  acc:    95 /    95 = 100.000
+2, 3  acc:     0 /     0 =     nan
+2, 4  acc:     0 /     0 =     nan
+3, 0  acc:     0 /     0 =     nan
+3, 1  acc:     0 /     0 =     nan
+3, 2  acc:     0 /     1 =   0.000
+3, 3  acc:    92 /    92 = 100.000
+3, 4  acc:     0 /     0 =     nan
+4, 0  acc:     0 /     0 =     nan
+4, 1  acc:     0 /     0 =     nan
+4, 2  acc:     0 /     0 =     nan
+4, 3  acc:     0 /     0 =     nan
+4, 4  acc:   120 /   120 = 100.000
+------------------------------------
+Average acc:   537 /   540 =  99.444
+Robust  acc:     0 /     1 =   0.000
+------------------------------------
+Epoch:   5 | Train Loss: 0.001 | Train Acc: 99.523 | Val Loss: 0.001 | Val Acc: 99.444
+Training:
+Accuracies by groups:
+0, 0  acc: 11206 / 11206 = 100.000
+0, 1  acc:     0 /    10 =   0.000
+0, 2  acc:     0 /    12 =   0.000
+0, 3  acc:     0 /    17 =   0.000
+0, 4  acc:     0 /    10 =   0.000
+1, 0  acc:     0 /    18 =   0.000
+1, 1  acc: 10759 / 10763 =  99.963
+1, 2  acc:     0 /    15 =   0.000
+1, 3  acc:     0 /    14 =   0.000
+1, 4  acc:     0 /    18 =   0.000
+2, 0  acc:     0 /     8 =   0.000
+2, 1  acc:     0 /    11 =   0.000
+2, 2  acc:  9998 /  9998 = 100.000
+2, 3  acc:     0 /    11 =   0.000
+2, 4  acc:     0 /     9 =   0.000
+3, 0  acc:     0 /    15 =   0.000
+3, 1  acc:     0 /    11 =   0.000
+3, 2  acc:     0 /    13 =   0.000
+3, 3  acc: 10825 / 10825 = 100.000
+3, 4  acc:     0 /    13 =   0.000
+4, 0  acc:     0 /     9 =   0.000
+4, 1  acc:     0 /    12 =   0.000
+4, 2  acc:     0 /    15 =   0.000
+4, 3  acc:     0 /    10 =   0.000
+4, 4  acc: 10417 / 10417 = 100.000
+------------------------------------
+Average acc: 53205 / 53460 =  99.523
+Robust  acc:     0 /    10 =   0.000
+------------------------------------
+Validating:
+Accuracies by groups:
+0, 0  acc:   130 /   130 = 100.000
+0, 1  acc:     0 /     1 =   0.000
+0, 2  acc:     0 /     0 =     nan
+0, 3  acc:     0 /     0 =     nan
+0, 4  acc:     0 /     1 =   0.000
+1, 0  acc:     0 /     0 =     nan
+1, 1  acc:   100 /   100 = 100.000
+1, 2  acc:     0 /     0 =     nan
+1, 3  acc:     0 /     0 =     nan
+1, 4  acc:     0 /     0 =     nan
+2, 0  acc:     0 /     0 =     nan
+2, 1  acc:     0 /     0 =     nan
+2, 2  acc:    95 /    95 = 100.000
+2, 3  acc:     0 /     0 =     nan
+2, 4  acc:     0 /     0 =     nan
+3, 0  acc:     0 /     0 =     nan
+3, 1  acc:     0 /     0 =     nan
+3, 2  acc:     0 /     1 =   0.000
+3, 3  acc:    92 /    92 = 100.000
+3, 4  acc:     0 /     0 =     nan
+4, 0  acc:     0 /     0 =     nan
+4, 1  acc:     0 /     0 =     nan
+4, 2  acc:     0 /     0 =     nan
+4, 3  acc:     0 /     0 =     nan
+4, 4  acc:   120 /   120 = 100.000
+------------------------------------
+Average acc:   537 /   540 =  99.444
+Robust  acc:     0 /     1 =   0.000
+------------------------------------
+replace: False
+Checkpoint saved at ./model/colored_mnist/config-p=0.995-cmap=hsv-test=random-tr_c=[0, 1]_[2, 3]_[4, 5]_[6, 7]_[8, 9]-tr_cr=1.0_1.0_1.0_1.0_1.0/cp-erm-cnc-cmnist_p0.995-bs_trn_s=32-nph-sw=re-na=32-np=32-nn=32-nne=32-tsr=1.0-t=0.05-bf=32-cw=0.75-sud=0-me=3-bst=32-o=sgd-lr=0.001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=5-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=42-cpe=5-cpb=-1.pt
+ERM model saved to ./model/colored_mnist/config-p=0.995-cmap=hsv-test=random-tr_c=[0, 1]_[2, 3]_[4, 5]_[6, 7]_[8, 9]-tr_cr=1.0_1.0_1.0_1.0_1.0/cp-erm-cnc-cmnist_p0.995-bs_trn_s=32-nph-sw=re-na=32-np=32-nn=32-nne=32-tsr=1.0-t=0.05-bf=32-cw=0.75-sud=0-me=3-bst=32-o=sgd-lr=0.001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=5-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=42-cpe=5-cpb=-1.pt
+  -> Reload with: --pretrained_spurious_path ./model/colored_mnist/config-p=0.995-cmap=hsv-test=random-tr_c=[0, 1]_[2, 3]_[4, 5]_[6, 7]_[8, 9]-tr_cr=1.0_1.0_1.0_1.0_1.0/cp-erm-cnc-cmnist_p0.995-bs_trn_s=32-nph-sw=re-na=32-np=32-nn=32-nne=32-tsr=1.0-t=0.05-bf=32-cw=0.75-sud=0-me=3-bst=32-o=sgd-lr=0.001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=5-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=42-cpe=5-cpb=-1.pt
+Pretrained model loaded from 
+> Saving activations
+Saved UMAP to ./images/colored_mnist/config-p=0.995-cmap=hsv-test=random-tr_c=[0, 1]_[2, 3]_[4, 5]_[6, 7]_[8, 9]-tr_cr=1.0_1.0_1.0_1.0_1.0/contrastive_umaps/umap-init_slice-cr-cnc-cmnist_p0.995-bs_trn_s=32-nph-sw=re-na=32-np=32-nn=32-nne=32-tsr=1.0-t=0.05-bf=32-cw=0.75-sud=0-me=3-bst=32-o=sgd-lr=0.001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=5-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=42.png!
+Saved UMAP to ./images/colored_mnist/config-p=0.995-cmap=hsv-test=random-tr_c=[0, 1]_[2, 3]_[4, 5]_[6, 7]_[8, 9]-tr_cr=1.0_1.0_1.0_1.0_1.0/contrastive_umaps/umap-init_slice-tt-cnc-cmnist_p0.995-bs_trn_s=32-nph-sw=re-na=32-np=32-nn=32-nne=32-tsr=1.0-t=0.05-bf=32-cw=0.75-sud=0-me=3-bst=32-o=sgd-lr=0.001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=5-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=42.png!
+Saved UMAP to ./images/colored_mnist/config-p=0.995-cmap=hsv-test=random-tr_c=[0, 1]_[2, 3]_[4, 5]_[6, 7]_[8, 9]-tr_cr=1.0_1.0_1.0_1.0_1.0/contrastive_umaps/umap-init_slice-ss-cnc-cmnist_p0.995-bs_trn_s=32-nph-sw=re-na=32-np=32-nn=32-nne=32-tsr=1.0-t=0.05-bf=32-cw=0.75-sud=0-me=3-bst=32-o=sgd-lr=0.001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=5-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=42.png!
+>> Slice 0, target: 0, counts: 11315
+>> Slice 0, target: 1, counts: 18
+>> Slice 0, target: 2, counts: 8
+>> Slice 0, target: 3, counts: 15
+>> Slice 0, target: 4, counts: 9
+Slice 0 % correct: 99.5601 %
+Slice 0 # negative (incorrect): 50
+Slice 0 % negative (incorrect): 0.4399 %
+Unique negative targets: (array([1, 2, 3, 4]), array([18,  8, 15,  9]))
+>> Slice 1, target: 0, counts: 11
+>> Slice 1, target: 1, counts: 10863
+>> Slice 1, target: 2, counts: 11
+>> Slice 1, target: 3, counts: 11
+>> Slice 1, target: 4, counts: 12
+Slice 1 % correct: 99.5875 %
+Slice 1 # negative (incorrect): 45
+Slice 1 % negative (incorrect): 0.4125 %
+Unique negative targets: (array([0, 2, 3, 4]), array([11, 11, 11, 12]))
+>> Slice 2, target: 0, counts: 33
+>> Slice 2, target: 1, counts: 15
+>> Slice 2, target: 2, counts: 10093
+>> Slice 2, target: 3, counts: 14
+>> Slice 2, target: 4, counts: 15
+Slice 2 % correct: 99.2429 %
+Slice 2 # negative (incorrect): 77
+Slice 2 % negative (incorrect): 0.7571 %
+Unique negative targets: (array([0, 1, 3, 4]), array([33, 15, 14, 15]))
+>> Slice 3, target: 0, counts: 17
+>> Slice 3, target: 1, counts: 14
+>> Slice 3, target: 2, counts: 11
+>> Slice 3, target: 3, counts: 10917
+>> Slice 3, target: 4, counts: 10
+Slice 3 % correct: 99.5259 %
+Slice 3 # negative (incorrect): 52
+Slice 3 % negative (incorrect): 0.4741 %
+Unique negative targets: (array([0, 1, 2, 4]), array([17, 14, 11, 10]))
+>> Slice 4, target: 0, counts: 11
+>> Slice 4, target: 1, counts: 18
+>> Slice 4, target: 2, counts: 9
+>> Slice 4, target: 3, counts: 13
+>> Slice 4, target: 4, counts: 10537
+Slice 4 % correct: 99.5183 %
+Slice 4 # negative (incorrect): 51
+Slice 4 % negative (incorrect): 0.4817 %
+Unique negative targets: (array([0, 1, 2, 3]), array([11, 18,  9, 13]))
+Adjusted number of anchors:   32
+Adjusted number of positives: 32
+Adjusted number of negatives: 32
+Updated experiment name: cnc-cmnist_p0.995-bs_trn_s=32-nph-sw=re-na=32-np=32-nn=32-nne=32-tsr=1.0-t=0.05-bf=32-cw=0.75-sud=0-me=3-bst=32-o=sgd-lr=0.001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=5-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.99-s=42-r=42
+Loading with cnn backbone
+----------------------
+Classifier initialized
+----------------------
+Testing grad dependence
+- weight: True
+- bias: True
+Classifier outputs: 5
+len(resampled_set.targets) 6459520
+Epoch   0 | Batch    9 | Loss: 6.6611 (Epoch Avg: 6.7935) | CL: 6.2581 (Epoch Avg: 6.3909) | CE: 0.4030, (Epoch Avg: 0.4026) | SW: 0.2500
+Epoch   0 | Batch   19 | Loss: 6.6439 (Epoch Avg: 6.7232) | CL: 6.2414 (Epoch Avg: 6.3207) | CE: 0.4024, (Epoch Avg: 0.4025) | SW: 0.2500
+Epoch   0 | Batch   29 | Loss: 6.6464 (Epoch Avg: 6.6971) | CL: 6.2435 (Epoch Avg: 6.2947) | CE: 0.4029, (Epoch Avg: 0.4024) | SW: 0.2500
+Epoch   0 | Batch   39 | Loss: 6.6428 (Epoch Avg: 6.6832) | CL: 6.2399 (Epoch Avg: 6.2808) | CE: 0.4029, (Epoch Avg: 0.4023) | SW: 0.2500
+Epoch   0 | Batch   49 | Loss: 6.6405 (Epoch Avg: 6.6749) | CL: 6.2380 (Epoch Avg: 6.2726) | CE: 0.4026, (Epoch Avg: 0.4023) | SW: 0.2500

@@ -7,13 +7,23 @@ import torch.nn as nn
 import torchvision.models as models
 
 from copy import deepcopy
+from torch_geometric.data import Batch as PyGBatch
 from transformers import BertForSequenceClassification, BertConfig
-from transformers import AdamW, get_linear_schedule_with_warmup
+from torch.optim import AdamW
+from transformers import get_linear_schedule_with_warmup
 
 from utils import free_gpu
 from network import CNN, MLP, get_output  
 
 from resnet import *
+
+import sys
+sys.path.append('PGIB')
+from PGIB.Configures import model_args
+from PGIB.models import GnnNets
+import os
+sys.path.append(os.path.join('DIR-GNN', 'gnn'))
+from spmotif_gnn import SPMotifNet
 
 
 def load_encoder_state_dict(model, state_dict, contrastive_train=False):
@@ -43,7 +53,7 @@ def load_encoder_state_dict(model, state_dict, contrastive_train=False):
 class ContrastiveNet(nn.Module):
 
     def __init__(self, base_model, out_dim, projection_head=True,
-                 task=None, num_classes=None, checkpoint=None):
+                 task=None, num_classes=None, checkpoint=None, args=None):
         super(ContrastiveNet, self).__init__()
         self.task = task
         self.num_classes = num_classes
@@ -57,13 +67,13 @@ class ContrastiveNet(nn.Module):
         print(f'Loading with {base_model} backbone')
         self.base_model = base_model
         # Also adds classifier, retreivable with self.classifier
-        self.backbone = self.init_basemodel(base_model)
+        self.backbone = self.init_basemodel(base_model, args)
         self.projection_head = projection_head
         self.backbone = self.init_projection_head(self.backbone, 
                                                   out_dim,
                                                   project=projection_head)
         
-    def init_basemodel(self, model_name):
+    def init_basemodel(self, model_name, args):
         try:
             if 'resnet50' in model_name:
                 # model_name = 'resnet50'
@@ -71,6 +81,12 @@ class ContrastiveNet(nn.Module):
                 d = model.fc.in_features
                 model.fc = nn.Linear(d, self.num_classes)
                 self.activation_layer = 'backbone.avgpool'
+
+            elif 'pgib' in model_name:
+                model = GnnNets(args.num_node_features, args.num_classes, model_args)
+
+            elif 'spmotif_gnn' in model_name:
+                model = SPMotifNet(in_channels=args.num_node_features, num_classes=args.num_classes)
                 
             elif 'cnn' in model_name:
                 model = CNN(num_classes=self.num_classes)
@@ -147,6 +163,17 @@ class ContrastiveNet(nn.Module):
             else:
                 backbone.classifier = nn.Identity(dim_mlp, -1)
                 print(backbone.classifier)
+        elif 'pgib' in self.base_model:
+            self.classifier = deepcopy(self.backbone.model.last_layer)
+            self.classifier.reset_parameters() # do we need this???
+            dim_mlp = self.backbone.model.last_layer.in_features
+            if project:
+                raise Exception("projection_head not implemented with PGIB!")
+        elif 'spmotif_gnn' in self.base_model:
+            self.classifier = deepcopy(self.backbone.causal_mlp)
+            dim_mlp = self.backbone.causal_mlp[0].in_features
+            if project:
+                raise Exception("projection_head not implemented with spmotif_gnn!")
         self.dim_mlp = dim_mlp
         return backbone
     
@@ -160,6 +187,8 @@ class ContrastiveNet(nn.Module):
             if labels is None:
                 return outputs.logits
             return outputs[1]  # [1] returns logits
+        if 'gnn' in self.base_model:
+            return self.backbone.forward_encode(x)
         return self.backbone(x)
     
     def encode(self, x):
@@ -201,9 +230,16 @@ class SupervisedContrastiveLoss(nn.Module):
         
     def forward(self, model, contrastive_batch):
         # Compute negative similarities
-        neg_indices = [0] + list(range(len(contrastive_batch))[
-            -self.n_negatives:])
-        anchor_negatives = contrastive_batch[neg_indices]
+        if 'gnn' in self.arch:
+            data_list = contrastive_batch.to_data_list()
+            n_samples = len(data_list)
+            neg_indices = [0] + list(range(n_samples)[-self.n_negatives:])
+            anchor_negatives = PyGBatch.from_data_list(
+                [data_list[i] for i in neg_indices])
+        else:
+            neg_indices = [0] + list(range(len(contrastive_batch))[
+                -self.n_negatives:])
+            anchor_negatives = contrastive_batch[neg_indices]
         exp_neg = self.compute_exp_sim(model, anchor_negatives,
                                        return_sum=False)
         # Hard negative reweighting - by default ignore
@@ -217,7 +253,11 @@ class SupervisedContrastiveLoss(nn.Module):
             sum_exp_neg = exp_neg.sum(0, keepdim=True)
             
         # Compute positive similarities
-        anchor_positives = contrastive_batch[:1 + self.n_positives]
+        if 'gnn' in self.arch:
+            anchor_positives = PyGBatch.from_data_list(
+                data_list[:1 + self.n_positives])
+        else:
+            anchor_positives = contrastive_batch[:1 + self.n_positives]
         exp_pos = self.compute_exp_sim(model, anchor_positives, 
                                        return_sum=False)
         

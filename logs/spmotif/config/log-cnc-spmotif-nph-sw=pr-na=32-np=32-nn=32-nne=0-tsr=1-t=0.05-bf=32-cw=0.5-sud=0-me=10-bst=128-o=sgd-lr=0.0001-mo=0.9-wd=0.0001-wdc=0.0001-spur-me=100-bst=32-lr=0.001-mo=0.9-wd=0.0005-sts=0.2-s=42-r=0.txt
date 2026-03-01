@@ -1,0 +1,186 @@
+Arch: pgib
+Bs trn: 128
+Bs val: 128
+Hidden dim: 256
+Dataset: spmotif
+Resample class: 
+Slice with: pred
+Rep cluster method: gmm
+Num anchor: 32
+Num positive: 32
+Num negative: 32
+Num negative easy: 0
+Weight anc by loss: False
+Weight pos by loss: False
+Weight neg by loss: False
+Anc loss temp: 0.5
+Pos loss temp: 0.5
+Neg loss temp: 0.5
+Data wide pos: False
+Target sample ratio: 1
+Balance targets: False
+Additional negatives: False
+Hard negative factor: 0
+Full contrastive: False
+Train encoder: True
+No projection head: True
+Projection dim: 128
+Batch factor: 32
+Temperature: 0.05
+Single pos: False
+Supervised linear scale up: False
+Supervised update delay: 0
+Contrastive weight: 0.5
+Classifier update interval: 8
+Optim: sgd
+Max epoch: 10
+Lr: 0.0001
+Momentum: 0.9
+Weight decay: 0.0001
+Weight decay c: 0.0001
+Stopping window: 30
+Load encoder: 
+Freeze encoder: False
+Finetune epochs: 0
+Clip grad norm: False
+Lr scheduler classifier: 
+Lr scheduler: 
+Grad clip grad norm: False
+Erm: False
+Erm only: False
+Pretrained spurious path: /Users/gabi/Documents/correct-n-contrast/model/spmotif/config/cp-erm-cnc-spmotif-nph-sw=pr-na=32-np=32-nn=32-nne=0-tsr=1-t=0.05-bf=32-cw=0.5-sud=0-me=10-bst=128-o=sgd-lr=0.0001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=100-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=0-cpe=100-cpb=-1.pt
+Max epoch s: 100
+Bs trn s: 32
+Lr s: 0.001
+Momentum s: 0.9
+Weight decay s: 0.0005
+Slice temp: 10
+Log loss interval: 10
+Checkpoint interval: 50
+Grad checkpoint interval: 50
+Log visual interval: 100
+Log grad visual interval: 50
+Verbose: True
+Seed: 42
+Replicate: 0
+No cuda: False
+Resume: False
+New slice: False
+Num workers: 2
+Evaluate: False
+Data cmap: hsv
+Test cmap: 
+P correlation: 0.9
+P corr by class: None
+Train classes: [0, 1, 2]
+Train class ratios: None
+Test shift: random
+Flipped: False
+Supervised contrast: True
+Prioritize spurious pos: False
+Contrastive type: cnc
+Compute auroc: False
+Model type: pgib_cnc
+Criterion: cross_entropy
+Pretrained: False
+Max grad norm: 1.0
+Adam epsilon: 1e-08
+Warmup steps: 0
+Max grad norm s: 1.0
+Adam epsilon s: 1e-08
+Warmup steps s: 0
+Grad max grad norm: 1.0
+Grad adam epsilon: 1e-08
+Grad warmup steps: 0
+Device: mps
+Img file type: .png
+Display image: False
+Image path: ./images/spmotif/config/contrastive_umaps
+Log interval: 1
+Log path: ./logs/spmotif/config
+Results path: ./results/spmotif/config
+Model path: ./model/spmotif/config
+Loss factor: 1
+Supersample labels: False
+Subsample labels: False
+Weigh slice samples by loss: True
+Val split: 0.1
+Spurious train split: 0.2
+Subsample groups: False
+Train method: sc
+Max robust acc: -1
+Max robust epoch: -1
+Max robust group acc: (None, None)
+Task: spmotif
+Num classes: 3
+Experiment configs: config
+Experiment name: cnc-spmotif-nph-sw=pr-na=32-np=32-nn=32-nne=0-tsr=1-t=0.05-bf=32-cw=0.5-sud=0-me=10-bst=128-o=sgd-lr=0.0001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=100-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=0
+Mi resampled: None
+
+Train dataset:
+    (0, 0) : n = 1510
+    (0, 1) : n = 1745
+    (0, 2) : n = 1745
+    (1, 0) : n = 1662
+    (1, 1) : n = 1505
+    (1, 2) : n = 1833
+    (2, 0) : n = 1738
+    (2, 1) : n = 1798
+    (2, 2) : n = 1464
+Val dataset:
+    (0, 0) : n = 1676
+    (0, 1) : n = 1692
+    (0, 2) : n = 1632
+    (1, 0) : n = 1702
+    (1, 1) : n = 1608
+    (1, 2) : n = 1690
+    (2, 0) : n = 1628
+    (2, 1) : n = 1714
+    (2, 2) : n = 1658
+Test dataset:
+    (0, 0) : n = 1655
+    (0, 1) : n = 1720
+    (0, 2) : n = 1625
+    (1, 0) : n = 1650
+    (1, 1) : n = 1660
+    (1, 2) : n = 1690
+    (2, 0) : n = 1626
+    (2, 1) : n = 1650
+    (2, 2) : n = 1724
+------------------------
+> Loading spurious model
+------------------------
+Pretrained model loaded from /Users/gabi/Documents/correct-n-contrast/model/spmotif/config/cp-erm-cnc-spmotif-nph-sw=pr-na=32-np=32-nn=32-nne=0-tsr=1-t=0.05-bf=32-cw=0.5-sud=0-me=10-bst=128-o=sgd-lr=0.0001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=100-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=0-cpe=100-cpb=-1.pt
+>> Slice 0, target: 0, counts: 4076
+>> Slice 0, target: 1, counts: 1675
+>> Slice 0, target: 2, counts: 1637
+Slice 0 % correct: 55.1705 %
+Slice 0 # negative (incorrect): 3312
+Slice 0 % negative (incorrect): 44.8295 %
+Unique negative targets: (array([1, 2]), array([1675, 1637]))
+>> Slice 1, target: 1, counts: 2941
+>> Slice 1, target: 2, counts: 2041
+Slice 1 % correct: 59.0325 %
+Slice 1 # negative (incorrect): 2041
+Slice 1 % negative (incorrect): 40.9675 %
+Unique negative targets: (array([2]), array([2041]))
+>> Slice 2, target: 0, counts: 924
+>> Slice 2, target: 1, counts: 384
+>> Slice 2, target: 2, counts: 1322
+Slice 2 % correct: 50.2662 %
+Slice 2 # negative (incorrect): 1308
+Slice 2 % negative (incorrect): 49.7338 %
+Unique negative targets: (array([0, 1]), array([924, 384]))
+Adjusted number of anchors:   32
+Adjusted number of positives: 32
+Adjusted number of negatives: 32
+Updated experiment name: cnc-spmotif-nph-sw=pr-na=32-np=32-nn=32-nne=0-tsr=1-t=0.05-bf=32-cw=0.5-sud=0-me=10-bst=128-o=sgd-lr=0.0001-mo=0.9-wd=0.0001-wdc=0.0001-spur-me=100-bst=32-lr=0.001-mo=0.9-wd=0.0005-sts=0.2-s=42-r=0
+Loading with pgib backbone
+----------------------
+Classifier initialized
+----------------------
+Testing grad dependence
+- weight: True
+Classifier outputs: 3
+Backend macosx is interactive backend. Turning interactive mode on.
+len(resampled_set.targets) 380736

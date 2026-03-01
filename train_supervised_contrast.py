@@ -20,6 +20,7 @@ from tqdm import tqdm
 
 # Data
 from torch.utils.data import DataLoader, SequentialSampler, SubsetRandomSampler
+from torch_geometric.data import Batch as PyGBatch
 from datasets import train_val_split, get_resampled_indices, get_resampled_set, initialize_data
 # Logging and training
 from train import train_model, test_model
@@ -74,6 +75,9 @@ def train_epoch(encoder, classifier, dataloader,
     total_updates = int(len(dataloader) * args.batch_factor)
     pbar = tqdm(total=total_updates)
     for batch_ix, batch_data in enumerate(dataloader):
+        # TODO: remove — early exit for quick testing
+        #if batch_ix >= 0:
+        #    break
 
         batch_loss = 0
         batch_loss_contrastive = 0
@@ -82,12 +86,20 @@ def train_epoch(encoder, classifier, dataloader,
         batch_count = 0
 
         # Setup main contrastive batch
-        all_batch_inputs, all_batch_labels, all_batch_indices = batch_data
-        batch_inputs = torch.split(all_batch_inputs,
-                                   loss_compute_size)
-        batch_labels = torch.split(all_batch_labels,
-                                   loss_compute_size)
-        batch_indices = np.split(all_batch_indices, len(batch_inputs))
+        is_gnn = 'gnn' in args.arch
+        if is_gnn:
+            data_list_all = batch_data.to_data_list()
+            all_batch_labels = batch_data.y
+            batch_data_groups = [data_list_all[i:i+loss_compute_size]
+                                 for i in range(0, len(data_list_all), loss_compute_size)]
+            batch_labels = torch.split(all_batch_labels, loss_compute_size)
+        else:
+            all_batch_inputs, all_batch_labels, all_batch_indices = batch_data
+            batch_inputs = torch.split(all_batch_inputs,
+                                       loss_compute_size)
+            batch_labels = torch.split(all_batch_labels,
+                                       loss_compute_size)
+            batch_indices = np.split(all_batch_indices, len(batch_inputs))
 
         if args.supervised_linear_scale_up:
             supervised_weight = ((1 - args.contrastive_weight) *
@@ -98,14 +110,23 @@ def train_epoch(encoder, classifier, dataloader,
         else:
             supervised_weight = 1 - args.contrastive_weight
 
-        for ix, batch_input in enumerate(batch_inputs):
+        _n_groups = len(batch_data_groups) if is_gnn else len(batch_inputs)
+        for ix in range(_n_groups):
             neg_start_ix = args.num_anchor + args.num_positive
             neg_end_ix = neg_start_ix + args.num_negative
 
-            inputs_a = batch_input[:args.num_anchor]
-            inputs_p = batch_input[args.num_anchor:neg_start_ix]
-            inputs_n = batch_input[neg_start_ix:neg_end_ix]
-            inputs_ne = batch_input[-args.num_negative_easy:]
+            if is_gnn:
+                group = batch_data_groups[ix]
+                inputs_a = group[:args.num_anchor]
+                inputs_p = group[args.num_anchor:neg_start_ix]
+                inputs_n = group[neg_start_ix:neg_end_ix]
+                inputs_ne = group[-args.num_negative_easy:] if args.num_negative_easy > 0 else []
+            else:
+                batch_input = batch_inputs[ix]
+                inputs_a = batch_input[:args.num_anchor]
+                inputs_p = batch_input[args.num_anchor:neg_start_ix]
+                inputs_n = batch_input[neg_start_ix:neg_end_ix]
+                inputs_ne = batch_input[-args.num_negative_easy:]
 
             labels_a = batch_labels[ix][:args.num_anchor]
             labels_p = batch_labels[ix][args.num_anchor:neg_start_ix]
@@ -113,16 +134,22 @@ def train_epoch(encoder, classifier, dataloader,
             labels_ne = batch_labels[ix][-args.num_negative_easy:]
 
             # Just do contrastive loss against first anchor for now
-            inputs_a_ = [inputs_a[0]]
-            for anchor_ix, input_a in enumerate(inputs_a_):
-                contrastive_batch = torch.vstack((input_a.unsqueeze(0),
-                                                  inputs_p, inputs_n))
+            for anchor_ix in range(1):
+                if is_gnn:
+                    contrastive_batch = PyGBatch.from_data_list(
+                        [inputs_a[0]] + list(inputs_p) + list(inputs_n))
+                else:
+                    input_a = inputs_a[0]
+                    contrastive_batch = torch.vstack((input_a.unsqueeze(0),
+                                                      inputs_p, inputs_n))
                 # Compute contrastive loss
                 loss = contrastive_loss(encoder, contrastive_batch)
                 loss *= ((1 - supervised_weight) /
-                         (len(inputs_a_) * len(batch_inputs)))
+                         (1 * _n_groups))
                 loss.backward()
-                contrastive_batch = contrastive_batch.detach().cpu()
+                if not is_gnn:
+                    contrastive_batch = contrastive_batch.detach().cpu()
+                del contrastive_batch
 
                 batch_loss += loss.item()
                 batch_loss_contrastive += loss.item()
@@ -130,16 +157,22 @@ def train_epoch(encoder, classifier, dataloader,
 
                 # Two-sided contrastive update
                 if args.num_negative_easy > 0:
-                    contrastive_batch = torch.vstack(
-                        (inputs_p[0].unsqueeze(0), inputs_a, inputs_ne)
-                    )
+                    if is_gnn:
+                        contrastive_batch = PyGBatch.from_data_list(
+                            [inputs_p[0]] + list(inputs_a) + list(inputs_ne))
+                    else:
+                        contrastive_batch = torch.vstack(
+                            (inputs_p[0].unsqueeze(0), inputs_a, inputs_ne)
+                        )
                     # Compute contrastive loss
                     loss = contrastive_loss(encoder, contrastive_batch)
                     loss *= ((1 - supervised_weight) /
-                             (len(inputs_a_) * len(batch_inputs)))
+                             (1 * _n_groups))
                     loss = loss.mean()
                     loss.backward()
-                    contrastive_batch = contrastive_batch.detach().cpu()
+                    if not is_gnn:
+                        contrastive_batch = contrastive_batch.detach().cpu()
+                    del contrastive_batch
 
                     batch_loss += loss.item()
                     batch_loss_contrastive += loss.item()
@@ -149,12 +182,20 @@ def train_epoch(encoder, classifier, dataloader,
                     continue
 
                 # Compute cross-entropy loss jointly
-                if anchor_ix + 1 == len(inputs_a_):
-                    input_list = [inputs_a, inputs_p, inputs_n, inputs_ne]
+                if anchor_ix + 1 == 1:
                     label_list = [labels_a, labels_p, labels_n, labels_ne]
-                    min_input_size = np.min([len(x) for x in input_list])
-                    contrast_inputs = torch.cat(
-                        [x[:min_input_size] for x in input_list])
+                    if is_gnn:
+                        input_list = [inputs_a, inputs_p, inputs_n, inputs_ne]
+                        min_input_size = np.min([len(x) for x in input_list])
+                        contrast_data = []
+                        for x in input_list:
+                            contrast_data.extend(x[:min_input_size])
+                        contrast_inputs = PyGBatch.from_data_list(contrast_data)
+                    else:
+                        input_list = [inputs_a, inputs_p, inputs_n, inputs_ne]
+                        min_input_size = np.min([len(x) for x in input_list])
+                        contrast_inputs = torch.cat(
+                            [x[:min_input_size] for x in input_list])
                     contrast_labels = torch.cat(
                         [l[:min_input_size] for l in label_list])
                     if loss_compute_size <= args.bs_trn:
@@ -164,39 +205,71 @@ def train_epoch(encoder, classifier, dataloader,
                                                        contrast_labels,
                                                        True,
                                                        cross_entropy_loss)
-                        loss *= (supervised_weight / len(batch_inputs))
+                        loss *= (supervised_weight / _n_groups)
                         loss.backward()
                         batch_loss += loss.item()
                         batch_loss_cross_entropy += loss.item()
                         free_gpu([loss], delete=True)
                     else:
-                        shuffle_ix = np.arange(contrast_inputs.shape[0])
-                        np.random.shuffle(shuffle_ix)
-                        contrast_inputs = contrast_inputs[shuffle_ix]
-                        contrast_labels = contrast_labels[shuffle_ix]
+                        if is_gnn:
+                            ce_data_list = contrast_inputs.to_data_list()
+                            n_total = len(ce_data_list)
+                            shuffle_ix = np.arange(n_total)
+                            np.random.shuffle(shuffle_ix)
+                            ce_data_list = [ce_data_list[i] for i in shuffle_ix]
+                            contrast_labels = contrast_labels[shuffle_ix]
 
-                        contrast_inputs = torch.split(contrast_inputs,
-                                                      args.bs_trn)
-                        contrast_labels = torch.split(contrast_labels,
-                                                      args.bs_trn)
+                            ce_splits = [ce_data_list[i:i+args.bs_trn]
+                                         for i in range(0, n_total, args.bs_trn)]
+                            contrast_labels_splits = torch.split(
+                                contrast_labels, args.bs_trn)
 
-                        for cix, contrast_input in enumerate(contrast_inputs):
-                            weight = contrast_input.shape[0] / len(shuffle_ix)
-                            output, loss = compute_outputs(contrast_input,
-                                                           encoder,
-                                                           classifier,
-                                                           args,
-                                                           contrast_labels[cix],
-                                                           True,
-                                                           cross_entropy_loss)
-                            loss *= (supervised_weight * weight /
-                                     len(batch_inputs))
-                            loss.backward()
+                            for cix, ce_sub_list in enumerate(ce_splits):
+                                contrast_input = PyGBatch.from_data_list(ce_sub_list)
+                                weight = len(ce_sub_list) / n_total
+                                output, loss = compute_outputs(contrast_input,
+                                                               encoder,
+                                                               classifier,
+                                                               args,
+                                                               contrast_labels_splits[cix],
+                                                               True,
+                                                               cross_entropy_loss)
+                                loss *= (supervised_weight * weight /
+                                         _n_groups)
+                                loss.backward()
 
-                            batch_loss += loss.item()
-                            batch_loss_cross_entropy += loss.item()
+                                batch_loss += loss.item()
+                                batch_loss_cross_entropy += loss.item()
 
-                            free_gpu([loss, output], delete=True)
+                                free_gpu([loss, output], delete=True)
+                        else:
+                            shuffle_ix = np.arange(contrast_inputs.shape[0])
+                            np.random.shuffle(shuffle_ix)
+                            contrast_inputs = contrast_inputs[shuffle_ix]
+                            contrast_labels = contrast_labels[shuffle_ix]
+
+                            contrast_inputs = torch.split(contrast_inputs,
+                                                          args.bs_trn)
+                            contrast_labels = torch.split(contrast_labels,
+                                                          args.bs_trn)
+
+                            for cix, contrast_input in enumerate(contrast_inputs):
+                                weight = contrast_input.shape[0] / len(shuffle_ix)
+                                output, loss = compute_outputs(contrast_input,
+                                                               encoder,
+                                                               classifier,
+                                                               args,
+                                                               contrast_labels[cix],
+                                                               True,
+                                                               cross_entropy_loss)
+                                loss *= (supervised_weight * weight /
+                                         _n_groups)
+                                loss.backward()
+
+                                batch_loss += loss.item()
+                                batch_loss_cross_entropy += loss.item()
+
+                                free_gpu([loss, output], delete=True)
                 batch_count += 1
             pbar.update(1)
 
@@ -206,6 +279,9 @@ def train_epoch(encoder, classifier, dataloader,
                                                args.max_grad_norm)
                 torch.nn.utils.clip_grad_norm_(classifier.parameters(),
                                                args.max_grad_norm)
+        if is_gnn:
+            torch.nn.utils.clip_grad_value_(encoder.parameters(), clip_value=2.0)
+            torch.nn.utils.clip_grad_value_(classifier.parameters(), clip_value=2.0)
         if args.finetune_epochs > 0:
             optim_e.step()
             if scheduler_e is not None:
@@ -221,7 +297,7 @@ def train_epoch(encoder, classifier, dataloader,
             optim_e.zero_grad()
 
             # Experimenting with classifier accumulated gradient
-            if args.replicate > 50:
+            if args.replicate > 50 or is_gnn:
                 optim_c.zero_grad()
 
         epoch_losses.append(batch_loss)
@@ -243,6 +319,10 @@ def train_epoch(encoder, classifier, dataloader,
             model = load_encoder_state_dict(model, state_dict)
             if 'bert' in args.arch:
                 model.classifier = classifier
+            elif 'pgib' in args.arch:
+                model.model.last_layer = classifier
+            elif 'spmotif_gnn' in args.arch:
+                model.causal_mlp = classifier
             else:
                 model.fc = classifier
             checkpoint_name = save_checkpoint(model, None,
@@ -252,6 +332,8 @@ def train_epoch(encoder, classifier, dataloader,
                                               retrain_epoch=-1,
                                               identifier='fm')
             args.checkpoint_name = checkpoint_name
+            encoder.to(args.device)
+            classifier.to(args.device)
 
     epoch_losses = (epoch_losses,
                     epoch_losses_contrastive,
@@ -355,7 +437,8 @@ def main():
     parser.add_argument('--arch', choices=['base', 'mlp', 'cnn',
                                            'resnet50', 'resnet50_pt',
                                            'resnet34', 'resnet34_pt',
-                                           'bert-base-uncased_pt'], required=True)
+                                           'bert-base-uncased_pt',
+                                           'pgib_gnn', 'spmotif_gnn'], required=True)
 
     parser.add_argument('--bs_trn', type=int, default=128)
     parser.add_argument('--bs_val', type=int, default=128)
@@ -379,7 +462,7 @@ def main():
     parser.add_argument('--num_anchor', type=int, default=32)
     parser.add_argument('--num_positive', type=int, default=32)
     parser.add_argument('--num_negative', type=int, default=32)
-    parser.add_argument('--num_negative_easy', type=int, default=0)
+    parser.add_argument('--num_negative_easy', type=int, default=32)
     # Sample harder datapoints
     parser.add_argument('--weight_anc_by_loss',
                         default=False, action='store_true')
@@ -517,7 +600,8 @@ def main():
     args.image_path = os.path.join(args.image_path, 'contrastive_umaps')
     if not os.path.exists(args.image_path):
         os.makedirs(args.image_path)
-    args.device = (torch.device('cuda:0') if torch.cuda.is_available()
+    args.device = (torch.device('mps') if torch.mps.is_available() else
+                   torch.device('cuda:0') if torch.cuda.is_available()
                    and not args.no_cuda else torch.device('cpu'))
     if os.path.exists(args.log_path) and args.resume:
         resume = True
@@ -588,7 +672,7 @@ def main():
                                      projection_head=project,
                                      task=args.dataset,
                                      num_classes=args.num_classes,
-                                     checkpoint=checkpoint)
+                                     checkpoint=checkpoint, args=args)
             classifier = copy.deepcopy(encoder.classifier)
             encoder.to(torch.device('cpu'))
             classifier.to(torch.device('cpu'))
@@ -601,10 +685,14 @@ def main():
                     del state_dict[k]
 
             model = load_encoder_state_dict(model, state_dict)
-            try:
-                model.fc = classifier
-            except:
+            if 'pgib' in args.arch:
+                model.model.last_layer = classifier
+            elif 'spmotif_gnn' in args.arch:
+                model.causal_mlp = classifier
+            elif 'bert' in args.arch:
                 model.classifier = classifier
+            else:
+                model.fc = classifier
         run_final_evaluation(model, test_loader, test_criterion,
                              args, epoch=start_epoch,
                              visualize_representation=True)
@@ -631,6 +719,17 @@ def main():
         print_header('> Training spurious model')
         args.spurious_train_split = 0.99
         erm_model, outputs, _ = train_spurious_model(train_loader, args)
+
+        # added by claude code to save the erm model
+        # Save the trained ERM model so it can be reloaded with --pretrained_spurious_path
+        erm_checkpoint_name = save_checkpoint(erm_model, None,
+                                              0, args.max_epoch_s, -1, args,
+                                              replace=False,
+                                              retrain_epoch=None,
+                                              identifier='erm')
+        erm_save_path = os.path.join(args.model_path, erm_checkpoint_name)
+        print(f'ERM model saved to {erm_save_path}')
+        print(f'  -> Reload with: --pretrained_spurious_path {erm_save_path}')
 
     erm_model.eval()
     print(f'Pretrained model loaded from {args.pretrained_spurious_path}')
@@ -676,7 +775,7 @@ def main():
         encoder = ContrastiveNet(args.arch, out_dim=args.projection_dim,
                                  projection_head=project, task=args.dataset,
                                  num_classes=args.num_classes,
-                                 checkpoint=checkpoint)
+                                 checkpoint=checkpoint, args=args)
 
         classifier = copy.deepcopy(encoder.classifier)
         for p in encoder.classifier.parameters():
@@ -772,7 +871,7 @@ def main():
             all_losses_cl.extend(epoch_loss_cl)
             all_losses_ce.extend(epoch_loss_ce)
 
-            if 'bert' not in args.arch:
+            if 'bert' not in args.arch and 'gnn' not in args.arch:
                 # Visualize
                 suffix = f'(epoch {epoch}, epoch loss: {np.mean(epoch_loss):<.3f}, train)'
                 save_id = f'{args.contrastive_type[0]}-tr-e{epoch}-final'
@@ -798,10 +897,14 @@ def main():
             model = get_net(args)
             state_dict = encoder.to(torch.device('cpu')).state_dict()
             model = load_encoder_state_dict(model, state_dict)
-            try:
-                model.fc = classifier
-            except:
+            if 'pgib' in args.arch:
+                model.model.last_layer = classifier
+            elif 'spmotif_gnn' in args.arch:
+                model.causal_mlp = classifier
+            elif 'bert' in args.arch:
                 model.classifier = classifier
+            else:
+                model.fc = classifier
 
             if epoch + 1 < args.max_epoch:
                 evaluate_model(model, [train_loader, val_loader],

@@ -25,7 +25,7 @@ def evaluate_model(model, dataloaders, modes, test_criterion, args, epoch):
                                   args, epoch, modes[dix])
         test_running_loss, test_correct, test_total, correct_by_groups, total_by_groups, correct_indices, all_losses, loss_by_groups = test_outputs
     
-    robust_acc = summarize_acc(correct_by_groups, total_by_groups,
+    avg_acc, robust_acc = summarize_acc(correct_by_groups, total_by_groups,
                                stdout=False)
     print(f'Robust acc: {robust_acc}')
     print(f'Max robust acc: {args.max_robust_acc}')
@@ -45,7 +45,7 @@ def evaluate_model(model, dataloaders, modes, test_criterion, args, epoch):
                                           identifier='fm_b')
         args.checkpoint_name = checkpoint_name
         
-        if 'bert' not in args.arch:
+        if 'bert' not in args.arch and 'gnn' not in args.arch:
             # Visualize highest confidence and random incorrect test samples
             max_loss_indices = np.argsort(all_losses)[-64:]
             plot_data_batch([dataloader.dataset.__getitem__(i)[0] for i in max_loss_indices],
@@ -85,6 +85,9 @@ def run_final_evaluation(model, test_loader, test_criterion, args, epoch,
         print('Final:')
         robust_acc = summarize_acc(correct_by_groups, total_by_groups,
                                    stdout=False)
+        # summarize_acc returns (avg_acc, min_acc)
+        if isinstance(robust_acc, tuple):
+            _, robust_acc = robust_acc
         print(f'Robust acc: {robust_acc}')
     
         if robust_acc > args.max_robust_acc:
@@ -114,7 +117,7 @@ def run_final_evaluation(model, test_loader, test_criterion, args, epoch,
         save_path = f'r-{args.experiment_name}.csv'
         pd.DataFrame(args.test_metrics).to_csv(save_path, index=False)
         
-    if 'bert' not in args.arch and visualize_representation:
+    if 'bert' not in args.arch and 'gnn' not in args.arch and visualize_representation:
         # Visualize highest confidence and random incorrect test samples
         max_loss_indices = np.argsort(all_losses)[-64:]
         plot_data_batch([test_loader.dataset.__getitem__(i)[0] for i in max_loss_indices],
@@ -130,7 +133,7 @@ def run_final_evaluation(model, test_loader, test_criterion, args, epoch,
                         args=args, save=True,
                         save_id='ic_rd', ftype=args.img_file_type)
     # Visualize U-MAPs of activations
-    if visualize_representation and 'bert' not in args.arch:
+    if visualize_representation and 'bert' not in args.arch and 'gnn' not in args.arch:
         suffix = f'(robust acc: {robust_acc:<.3f})'
         save_id = f'{args.contrastive_type[0]}g{args.max_epoch}'
         visualize_activations(model, dataloader=test_loader,

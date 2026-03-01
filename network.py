@@ -12,8 +12,16 @@ import torchvision
 from collections import OrderedDict
 # conda install -c huggingface transformers
 from transformers import BertForSequenceClassification, BertConfig
-from transformers import AdamW, get_linear_schedule_with_warmup
+from torch.optim import AdamW
+from transformers import get_linear_schedule_with_warmup
 
+import sys
+sys.path.append('PGIB')
+from PGIB.Configures import model_args
+from PGIB.models import GnnNets
+import os
+sys.path.append(os.path.join('DIR-GNN', 'gnn'))
+from spmotif_gnn import SPMotifNet
 from resnet import *
 
 
@@ -80,6 +88,10 @@ def get_net(args, pretrained=None):
         # net.activation_layer = 'bert.pooler.dense'
         net.activation_layer = 'bert.pooler.activation'
         # print(f'net.activation_layer: {net.activation_layer}')
+    elif 'pgib' in args.arch:
+        net = GnnNets(args.num_node_features, args.num_classes, model_args)
+    elif 'spmotif_gnn' in args.arch:
+        net = SPMotifNet(in_channels=args.num_node_features, num_classes=args.num_classes)
     else:
         raise NotImplementedError
     return net

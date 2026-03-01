@@ -79,6 +79,9 @@ def initialize_data(args):
         args.augment_data = False
         args.image_path = './images/cxr/'
         args.train_classes = ['no_pmx', 'pmx']
+
+    elif 'spmotif' in args.dataset:
+        args.train_classes = [0, 1, 2]
     
     args.task = args.dataset  # e.g. 'civilcomments', for BERT
     args.num_classes = len(args.train_classes)
@@ -185,6 +188,16 @@ def get_resampled_set(dataset, resampled_set_indices, copy_dataset=False):
         try:  # Depending on the dataset these are responsible for the X features
             resampled_set.filename_array = resampled_set.filename_array[resampled_set_indices]
         except:
+            pass
+
+        try:  # PyG graph datasets (e.g. SPMotif) store samples in data_list
+            resampled_set.data_list = [resampled_set.data_list[i] for i in resampled_set_indices]
+        except (AttributeError, TypeError):
+            pass
+
+        try:  # Some datasets (e.g. SPMotif) carry a group_array tensor
+            resampled_set.group_array = resampled_set.group_array[resampled_set_indices]
+        except (AttributeError, TypeError):
             pass
     
     for target_type, target_val in resampled_set.targets_all.items():

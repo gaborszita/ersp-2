@@ -15,6 +15,7 @@ from tqdm import tqdm
 from sklearn.cluster import KMeans
 from sklearn.neighbors import NearestNeighbors
 from torch.utils.data import DataLoader
+from torch_geometric.loader import DataLoader as PyGDataLoader
 from datasets import get_resampled_set
 
 
@@ -370,9 +371,12 @@ def load_contrastive_data(train_loader, slice_anchors,
                                               contrastive_indices,
                                               copy_dataset=True)
 
-    contrastive_dataloader = DataLoader(contrastive_train_set,
-                                        batch_size=len(
-                                            batch_samples[0]) * int(args.batch_factor),
-                                        shuffle=False, num_workers=args.num_workers)
+    batch_size = len(batch_samples[0]) * int(args.batch_factor)
+    is_graph = getattr(args, 'dataset', '') == 'spmotif'
+    LoaderCls = PyGDataLoader if is_graph else DataLoader
+    loader_kwargs = dict(batch_size=batch_size, shuffle=False)
+    if not is_graph:
+        loader_kwargs['num_workers'] = args.num_workers
+    contrastive_dataloader = LoaderCls(contrastive_train_set, **loader_kwargs)
 
     return contrastive_dataloader
