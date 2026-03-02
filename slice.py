@@ -7,7 +7,8 @@ NOTE: Going to refactor this with slice_train.py and spurious_train.py
 import copy
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, SequentialSampler, SubsetRandomSampler
+#from torch.utils.data import DataLoader, SequentialSampler, SubsetRandomSampler
+from torch_geometric.loader import DataLoader
 from tqdm import tqdm
 
 from datasets import train_val_split, get_resampled_set, get_resampled_indices
@@ -127,14 +128,26 @@ def compute_pseudolabels(net, dataset, batch_size, args, criterion=None,
     with torch.no_grad():
         targets_s = dataset.targets_all['spurious']
         for batch_ix, data in enumerate(tqdm(new_loader)):
-            inputs, labels, data_ix = data
-            labels_spurious = torch.tensor(
-                [targets_s[ix] for ix in data_ix]).to(args.device)
+            if 'gnn' not in args.arch:
+                inputs, labels, data_ix = data
+                labels_spurious = torch.tensor(
+                    [targets_s[ix] for ix in data_ix]).to(args.device)
 
-            inputs = inputs.to(args.device)
-            labels = labels.to(args.device)
-            outputs = get_output(net, inputs, labels, args)
-            _, predicted = torch.max(outputs.data, 1)
+                inputs = inputs.to(args.device)
+                labels = labels.to(args.device)
+                outputs = get_output(net, inputs, labels, args)
+                _, predicted = torch.max(outputs.data, 1)
+            else:
+                # PyG batched Data objects carry the spurious attribute directly
+                labels_spurious = data.spurious.to(args.device)
+                if 'pgib' in args.arch:
+                    logits, probs, active_node_index, graph_emb, KL_Loss, connectivity_loss, sim_matrix, _ = net(data.to(args.device))
+                else:
+                    logits = net(data.to(args.device))
+                outputs = logits
+                labels = data.y
+                _, predicted = torch.max(logits, -1)
+
             all_outputs.append(outputs.detach().cpu())
             all_predicted.append(predicted.detach().cpu())
             if args.weigh_slice_samples_by_loss:
@@ -147,11 +160,12 @@ def compute_pseudolabels(net, dataset, batch_size, args, criterion=None,
             correct_spurious = (predicted == labels_spurious).to(torch.device('cpu'))
             all_correct.append(correct)
             all_correct_spurious.append(correct_spurious)
-            
-            inputs = inputs.to(torch.device('cpu'))
-            labels = labels.to(torch.device('cpu'))
-            outputs = outputs.to(torch.device('cpu'))
-            predicted = predicted.to(torch.device('cpu'))
+
+            if 'gnn' not in args.arch:
+                inputs = inputs.to(torch.device('cpu'))
+                labels = labels.to(torch.device('cpu'))
+                outputs = outputs.to(torch.device('cpu'))
+                predicted = predicted.to(torch.device('cpu'))
 
     pseudo_labels = torch.hstack(all_predicted)
     outputs = torch.vstack(all_outputs)
@@ -182,6 +196,9 @@ def train_spurious_model(train_loader, args, resample=False,
     train_set_spurious = get_resampled_set(train_loader.dataset,
                                            train_indices_spurious,
                                            copy_dataset=True)
+    
+    print(f'Number of examples in train_set_new: {len(train_set_new)}')
+    print(f'Number of examples in train_set_spurious: {len(train_set_spurious)}')
 
     train_loader_new = DataLoader(train_set_new,
                                   batch_size=args.bs_trn,

@@ -7,7 +7,8 @@ import torch
 import torch.optim as optim
 import matplotlib.pyplot as plt
 import torch.nn.functional as F
-from torch.utils.data import DataLoader
+#from torch.utils.data import DataLoader
+from torch_geometric.loader import DataLoader
 from tqdm import tqdm
 
 from network import get_criterion, get_optim
@@ -224,16 +225,25 @@ def train(net, dataloader, optimizer, criterion, args, scheduler=None):
     net.zero_grad()
     
     for i, data in enumerate(tqdm(dataloader)):
-        inputs, labels, data_ix = data
-        inputs = inputs.to(args.device)
-        labels = labels.to(args.device)
-        
-        # print(data_ix[0], data_ix[-1])
-        labels_spurious = [targets_s[ix] for ix in data_ix]
+        if 'gnn' not in args.arch:
+            inputs, labels, data_ix = data
+            inputs = inputs.to(args.device)
+            labels = labels.to(args.device)
+            labels_spurious = [targets_s[ix] for ix in data_ix]
+        else:
+            # PyG batched Data objects carry the spurious attribute directly
+            labels_spurious = data.spurious.cpu().numpy()
 
         # Add this here to generalize NLP, CV models
-        outputs = get_output(net, inputs, labels, args)
-        loss = criterion(outputs, labels)
+        if 'gnn' in args.arch:
+            if 'pgib' in args.arch:
+                logits, probs, active_node_index, graph_emb, KL_Loss, connectivity_loss, sim_matrix, _ = net(data.to(args.device))
+            else:
+                logits = net(data.to(args.device))
+            loss = criterion(logits, data.y)
+        else:
+            outputs = get_output(net, inputs, labels, args)
+            loss = criterion(outputs, labels)
         
         if args.arch == 'bert-base-uncased_pt' and args.optim == 'AdamW':
             loss.backward()
@@ -255,28 +265,40 @@ def train(net, dataloader, optimizer, criterion, args, scheduler=None):
         else:
             optimizer.zero_grad()
             loss.backward()
+            if 'gnn' in args.arch:
+                torch.nn.utils.clip_grad_value_(net.parameters(), clip_value=2.0)
             optimizer.step()
         
         # Save performance
-        _, predicted = torch.max(outputs.data, 1)
-        total += labels.size(0)
-        all_correct = (predicted == labels).detach().cpu()
+        if 'gnn' in args.arch:
+            _, prediction = torch.max(logits, -1)
+            all_correct = prediction.eq(data.y).cpu().numpy()
+            total += data.y.size(0)
+        else:
+            _, predicted = torch.max(outputs.data, 1)
+            all_correct = (predicted == labels).detach().cpu()
+            total += labels.size(0)
+        
         correct += all_correct.sum().item()
         running_loss += loss.item()
         
         # Save group-wise accuracy
-        labels_target = labels.detach().cpu().numpy()
+        if 'gnn' in args.arch:
+            labels_target = data.y.detach().cpu().numpy()
+        else:
+            labels_target = labels.detach().cpu().numpy()
         for ix, s in enumerate(labels_spurious):
             y = labels_target[ix]
             correct_by_groups[int(y)][int(s)] += all_correct[ix].item()
             total_by_groups[int(y)][int(s)] += 1
 
         # Clear memory
-        inputs = inputs.to(torch.device('cpu'))
-        labels = labels.to(torch.device('cpu'))  
-        outputs = outputs.to(torch.device('cpu'))
-        loss = loss.to(torch.device('cpu'))
-        del outputs; del inputs; del labels; del loss
+        if 'gnn' not in args.arch:
+            inputs = inputs.to(torch.device('cpu'))
+            labels = labels.to(torch.device('cpu'))  
+            outputs = outputs.to(torch.device('cpu'))
+            loss = loss.to(torch.device('cpu'))
+            del outputs; del inputs; del labels; del loss
         
     return running_loss, correct, total, correct_by_groups, total_by_groups
 
@@ -310,18 +332,32 @@ def evaluate(net, dataloader, criterion, args, testing=False, return_losses=Fals
         all_probs = []
         all_targets = []
         for i, data in enumerate(tqdm(dataloader)):
-            inputs, labels, data_ix = data
-            inputs = inputs.to(args.device)
-            labels = labels.to(args.device)
-
-            labels_spurious = [targets_s[ix] for ix in data_ix]
+            if 'gnn' not in args.arch:
+                inputs, labels, data_ix = data
+                inputs = inputs.to(args.device)
+                labels = labels.to(args.device)
+                labels_spurious = [targets_s[ix] for ix in data_ix]
+            else:
+                # PyG batched Data objects carry the spurious attribute directly
+                labels_spurious = data.spurious.cpu().numpy()
 
             # Add this here to generalize NLP, CV models
-            outputs = get_output(net, inputs, labels, args)
-            loss = criterion(outputs, labels)
-            _, predicted = torch.max(outputs.data, 1)
-            total += labels.size(0)
-            all_correct = (predicted == labels).detach().cpu()
+            if 'gnn' in args.arch:
+                if 'pgib' in args.arch:
+                    logits, probs, active_node_index, graph_emb, KL_Loss, connectivity_loss, sim_matrix, _ = net(data.to(args.device))
+                else:
+                    logits = net(data.to(args.device))
+                loss = criterion(logits, data.y)
+                _, predicted = torch.max(logits, -1)
+                all_correct = predicted.eq(data.y).cpu()
+                total += data.y.size(0)
+            else:
+                outputs = get_output(net, inputs, labels, args)
+                loss = criterion(outputs, labels)
+                _, predicted = torch.max(outputs.data, 1)
+                all_correct = (predicted == labels).detach().cpu()
+                total += labels.size(0)
+
             correct += all_correct.sum().item()
             loss_r = loss.mean() if return_losses else loss
             running_loss += loss_r.item()
@@ -329,27 +365,41 @@ def evaluate(net, dataloader, criterion, args, testing=False, return_losses=Fals
             
             # For AUROC
             if args.compute_auroc is True:
-                print(labels)
-                print(F.softmax(outputs, dim=1).detach().cpu()[:, 1])
-                print((F.softmax(outputs, dim=1).detach().cpu()[:, 1]).shape)
-                all_probs.append(F.softmax(outputs, dim=1).detach().cpu()[:, 1])  # For AUROC
-                all_targets.append(labels.detach().cpu())
+                if 'gnn' in args.arch:
+                    print(data.y)
+                    print(F.softmax(logits, dim=1).detach().cpu()[:, 1])
+                    print((F.softmax(logits, dim=1).detach().cpu()[:, 1]).shape)
+                    all_probs.append(F.softmax(logits, dim=1).detach().cpu()[:, 1])
+                    all_targets.append(data.y.detach().cpu())
+                else:
+                    print(labels)
+                    print(F.softmax(outputs, dim=1).detach().cpu()[:, 1])
+                    print((F.softmax(outputs, dim=1).detach().cpu()[:, 1]).shape)
+                    all_probs.append(F.softmax(outputs, dim=1).detach().cpu()[:, 1])  # For AUROC
+                    all_targets.append(labels.detach().cpu())
 
             correct_indices.append(all_correct.numpy())
 
             if testing:
+                if 'gnn' in args.arch:
+                    labels_target = data.y.detach().cpu().numpy()
+                else:
+                    labels_target = labels.detach().cpu().numpy()
                 for ix, s in enumerate(labels_spurious):
-                    y = labels.detach().cpu().numpy()[ix]
+                    y = labels_target[ix]
                     correct_by_groups[int(y)][int(s)] += all_correct[ix].item()
                     total_by_groups[int(y)][int(s)] += 1
                     if return_losses:
                         losses_by_groups[int(y)][int(s)] += loss[ix].item()
-            inputs = inputs.to(torch.device('cpu'))
-            labels = labels.to(torch.device('cpu'))
-            outputs = outputs.to(torch.device('cpu'))
-            loss = loss.to(torch.device('cpu'))
-            loss_r = loss_r.to(torch.device('cpu'))
-            del inputs; del labels; del outputs
+
+            # Clear memory
+            if 'gnn' not in args.arch:
+                inputs = inputs.to(torch.device('cpu'))
+                labels = labels.to(torch.device('cpu'))
+                outputs = outputs.to(torch.device('cpu'))
+                loss = loss.to(torch.device('cpu'))
+                loss_r = loss_r.to(torch.device('cpu'))
+                del inputs; del labels; del outputs
             
         if args.compute_auroc is True:
             targets_cat, probs_cat = torch.cat(all_targets), torch.cat(all_probs)
